@@ -30,7 +30,7 @@ All listed configurations use strict warnings and ISO C99 with extensions disabl
 | MSVC 19.42.34444 | Release | PASS, 55/55 |
 | GCC 13.3.0 AddressSanitizer, Ubuntu 24.04 / WSL | Debug | PASS, 55/55 |
 | GCC 13.3.0 UndefinedBehaviorSanitizer, Ubuntu 24.04 / WSL | Debug | PASS, 55/55 |
-| GitHub Actions for the current namespaced revision | - | NOT RUN yet; verify the run tied to the final pushed commit |
+| GitHub Actions, commit `8075261a172032f112374f88b115eba07d237d84` | - | PASS, 8/8 jobs in [run 46089799331](https://github.com/Vanderhell/modulenta/actions/runs/46089799331) |
 
 The compiler warning policy is `-Wall -Wextra -Wpedantic -Werror` for GCC/Clang and `/W4 /WX` for MSVC/ClangCL. The library sources and tests compile as C99; only the aggregate header/link smoke is C++.
 
