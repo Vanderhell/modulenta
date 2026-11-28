@@ -1,21 +1,62 @@
-# Testing
+# Testing and validation
 
-## Current gate
+## Current test gate
 
-The CMake test gate contains five executables. The nearest-table differential suite runs deterministic exhaustive small-domain and 150,000 seeded cases; the argmin/argmax suites exhaustively check arrays of lengths 1-6 over values -2..2. `test_all_public_api.c` directly invokes each of the 44 public API entries with representative boundary, invalid-input, and contract checks. These direct checks are not a substitute for independent differential/property testing of every operation.
+The CMake gate registers 55 tests:
 
-| Configuration | Result |
-|---|---|
-| GCC 13.3, C99 strict warnings, Debug | PASS, 5/5 |
-| GCC 13.3, C99 strict warnings, Release | PASS, 5/5 |
-| Clang 18.1.3, C99 strict warnings, Debug | PASS, 5/5 |
-| Clang 18.1.3, C99 strict warnings, Release | PASS, 5/5 |
-| MSVC 19.42, strict warnings, Debug | PASS, 5/5 |
-| MSVC 19.42, strict warnings, Release | PASS, 5/5 |
-| GCC 13.3, AddressSanitizer + UndefinedBehaviorSanitizer | PASS, 5/5 |
-| ESP32-S3 v0.2, 240 MHz | PASS, all 44 calls completed on-device |
-| GitHub Actions commit `e70cd05` | PASS, all seven jobs ([run 42908355357](https://github.com/Vanderhell/modulenta/actions/runs/42908355357)) |
+- 10 behavior programs, including the direct 44-API contract suite, deterministic nearest-search differential tests, small-domain argmin/argmax checks, exhaustive binary-majority masks, and dedicated sort3/4/5/6/8 oracles.
+- 44 C99 translation units that include each public header independently.
+- One C++ translation unit that includes all public headers and links the C library.
 
-Reproduce host validation with `cmake -S . -B build -DMODULENTA_BUILD_TESTS=ON -DMODULENTA_STRICT_WARNINGS=ON`, then build and run CTest. Sanitizers are run with GCC using `-fsanitize=address,undefined -fno-omit-frame-pointer`.
+`tests/unit/test_all_public_api.c` directly invokes every one of the 44 public functions with representative boundary, invalid-argument, and output-preservation checks. The focused sort tests use independent ordering references and 200,000 deterministic values for each supported sort length. Release assertions are explicitly re-enabled in assertion-based test programs; the aggregate API suite uses explicit checks.
 
-The repository contains preserved legacy test sources, but only the five explicitly registered CMake tests are part of the current gate. The embedded timing and size values are aggregate whole-sketch smoke measurements, not per-API or library-only costs. Stack high-water usage is not measured.
+These are strong deterministic checks, but they do not exhaust all domains or provide independent differential coverage for every operation.
+
+## Local host matrix
+
+All listed configurations use strict warnings and ISO C99 with extensions disabled.
+
+| Toolchain | Configuration | Result |
+|---|---|---|
+| GCC 16.1.0, WinLibs UCRT | Debug | PASS, 55/55 |
+| GCC 16.1.0, WinLibs UCRT | Release | PASS, 55/55 |
+| GCC 13.3.0, Ubuntu 24.04 / WSL | Debug | PASS, 55/55 |
+| GCC 13.3.0, Ubuntu 24.04 / WSL | Release | PASS, 55/55 |
+| Clang 18.1.3, Ubuntu 24.04 / WSL | Debug | PASS, 55/55 |
+| Clang 18.1.3, Ubuntu 24.04 / WSL | Release | PASS, 55/55 |
+| ClangCL 19.1.5, Visual Studio toolset | Debug | PASS, 55/55 |
+| ClangCL 19.1.5, Visual Studio toolset | Release | PASS, 55/55 |
+| MSVC 19.42.34444 | Debug | PASS, 55/55 |
+| MSVC 19.42.34444 | Release | PASS, 55/55 |
+| GCC 13.3.0 AddressSanitizer, Ubuntu 24.04 / WSL | Debug | PASS, 55/55 |
+| GCC 13.3.0 UndefinedBehaviorSanitizer, Ubuntu 24.04 / WSL | Debug | PASS, 55/55 |
+| GitHub Actions for the current namespaced revision | - | NOT RUN yet; verify the run tied to the final pushed commit |
+
+The compiler warning policy is `-Wall -Wextra -Wpedantic -Werror` for GCC/Clang and `/W4 /WX` for MSVC/ClangCL. The library sources and tests compile as C99; only the aggregate header/link smoke is C++.
+
+## Reproduce
+
+```sh
+cmake -S . -B build \
+  -DMODULENTA_BUILD_TESTS=ON \
+  -DMODULENTA_BUILD_EXAMPLES=ON \
+  -DMODULENTA_STRICT_WARNINGS=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+The library can be consumed without tests or examples; both options default to OFF.
+
+## Integration checks
+
+PASS: the installed package was found with `find_package(Modulenta 0.2 CONFIG REQUIRED)` and linked through `Modulenta::Modulenta`; a separate `add_subdirectory()` C99 consumer built with zero tests registered by default; direct compilation of `src/modulenta_binary_width_u32.c` built and ran. Each consumer verified `modulenta_binary_width_u32(12345) == 14`. The optional minimal example also built and ran successfully.
+
+## Hardware evidence
+
+Historical evidence for the pre-namespace source recorded an ESP32-S3 v0.2 run at 240 MHz and 44 successful API calls. It is not a current-revision hardware result. The prior test and timing scope is retained in [Performance](PERFORMANCE.md).
+
+Current revision: **HW NOT VERIFIED**. A read-only serial inventory during this run found no connected ESP32-S3 test device, so no firmware was flashed or executed. Do not interpret historical board evidence as current source verification.
+
+## Historical CI record
+
+The earlier five-executable CI configuration was reported successful at commit `e70cd05` in [workflow run 42908355357](https://github.com/Vanderhell/modulenta/actions/runs/42908355357). That historical result does not validate the namespaced CMake/test changes documented here.

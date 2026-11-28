@@ -1,37 +1,64 @@
 name: modulenta-ci
+
 on:
   push:
   pull_request:
+
 jobs:
-  gcc-clang:
-    runs-on: ubuntu-latest
+  host:
     strategy:
       fail-fast: false
       matrix:
-        compiler: [gcc, clang]
-        build_type: [Debug, Release]
-    env:
-      CC: ${{ matrix.compiler }}
+        include:
+          - compiler: gcc
+            config: Debug
+            os: ubuntu-latest
+          - compiler: gcc
+            config: Release
+            os: ubuntu-latest
+          - compiler: clang
+            config: Debug
+            os: ubuntu-latest
+          - compiler: clang
+            config: Release
+            os: ubuntu-latest
+          - compiler: msvc
+            config: Debug
+            os: windows-latest
+          - compiler: msvc
+            config: Release
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build -DMODULENTA_BUILD_TESTS=ON -DMODULENTA_STRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
-      - run: cmake --build build --parallel
-      - run: ctest --test-dir build --output-on-failure
-  gcc-sanitizers:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: cmake -S . -B build -DMODULENTA_BUILD_TESTS=ON -DMODULENTA_STRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer'
-      - run: cmake --build build --parallel
-      - run: ctest --test-dir build --output-on-failure
-  msvc:
-    runs-on: windows-latest
+      - name: Configure strict C99
+        shell: bash
+        run: |
+          if [ "${{ matrix.compiler }}" = "msvc" ]; then
+            cmake -S . -B build -DMODULENTA_BUILD_TESTS=ON -DMODULENTA_BUILD_EXAMPLES=ON -DMODULENTA_STRICT_WARNINGS=ON
+          else
+            cmake -S . -B build -DCMAKE_C_COMPILER=${{ matrix.compiler }} -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DMODULENTA_BUILD_TESTS=ON -DMODULENTA_BUILD_EXAMPLES=ON -DMODULENTA_STRICT_WARNINGS=ON
+          fi
+      - name: Build
+        run: cmake --build build --config ${{ matrix.config }} --parallel
+      - name: Run tests
+        run: ctest --test-dir build -C ${{ matrix.config }} --output-on-failure
+
+  sanitizers:
     strategy:
       fail-fast: false
       matrix:
-        build_type: [Debug, Release]
+        sanitizer: [address, undefined]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build -DMODULENTA_BUILD_TESTS=ON -DMODULENTA_STRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
-      - run: cmake --build build --config ${{ matrix.build_type }} --parallel
-      - run: ctest --test-dir build --output-on-failure -C ${{ matrix.build_type }}
+      - name: Configure ${{ matrix.sanitizer }} sanitizer
+        run: >-
+          cmake -S . -B build -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Debug
+          -DMODULENTA_BUILD_TESTS=ON -DMODULENTA_STRICT_WARNINGS=ON
+          -DCMAKE_C_FLAGS="-fsanitize=${{ matrix.sanitizer }} -fno-omit-frame-pointer"
+          -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=${{ matrix.sanitizer }}"
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure
