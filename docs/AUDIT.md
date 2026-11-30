@@ -6,7 +6,7 @@ The product exports 44 callable functions from 44 public C99 headers and 44 expl
 
 ## Preservation and coverage
 
-- Original public headers, source units, and 107 top-level C test files were archived under the internal PrimitiveCore research-artifact area before in-product archive removal. The archive contains 195 files verified against a SHA-256 manifest.
+- Original public headers, source units, and 107 top-level C test files are preserved in the test-only archive. The 195-file archive was verified against a SHA-256 manifest at relocation.
 - Normalized public implementation-body comparison matched 44/44 APIs. No production algorithm body was changed.
 - `tests/unit/test_all_public_api.c` directly calls all 44 public functions.
 - The active gate contains 10 behavior tests, 44 isolated C header tests, and one combined C++ header/link smoke: 55 CTest tests.
