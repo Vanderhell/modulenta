@@ -53,10 +53,10 @@ PASS: the installed package was found with `find_package(Modulenta 0.2 CONFIG RE
 
 ## Hardware evidence
 
-Historical evidence for the pre-namespace source recorded an ESP32-S3 v0.2 run at 240 MHz and 44 successful API calls. It is not a current-revision hardware result. The prior test and timing scope is retained in [Performance](PERFORMANCE.md).
+Historical ESP32-S3 evidence records a v0.2 run at 240 MHz and 44 successful API calls. It is not a current-source hardware result. The test and timing scope is retained in [Performance](PERFORMANCE.md).
 
 Current revision: **HW NOT VERIFIED**. A read-only serial inventory during this run found no connected ESP32-S3 test device, so no firmware was flashed or executed. Do not interpret historical board evidence as current source verification.
 
 ## Historical CI record
 
-The earlier five-executable CI configuration was reported successful at commit `e70cd05` in [workflow run 42908355357](https://github.com/Vanderhell/modulenta/actions/runs/42908355357). That historical result does not validate the namespaced CMake/test changes documented here.
+An earlier five-executable CI configuration passed at commit `e70cd05` ([workflow run](https://github.com/Vanderhell/modulenta/actions/runs/42908355357)). This result predates the current CMake and test configuration.
