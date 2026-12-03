@@ -15,7 +15,7 @@ Each entry lists its public signature, implementation unit, purpose, failure beh
 
 **Purpose and contract:** Add a*b exactly to *accumulator; signed overflow leaves it unchanged.
 
-**Validation source:** tests/unit/test_all_public_api.c (direct boundary checks).
+**Validation source:** `tests/unit/test_splitmix32_step.c` (independent fixed vectors for ordinary, wraparound, and maximum-state inputs), plus the aggregate direct-call test.
 
 **Test coverage:** boundary and contract assertions are in `tests/unit/test_all_public_api.c`.
 

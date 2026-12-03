@@ -59,7 +59,7 @@ flowchart LR
 | `include/modulenta/utility/sort6_i32.h` | `modulenta_sort6_i32` | Sort six caller-owned int32 values into nondecreasing order. | tests/unit/test_sort6.c |
 | `include/modulenta/utility/sort8_i32.h` | `modulenta_sort8_i32` | See the linked header for fixed-width arguments, bounds, and failure semantics. | tests/unit/test_sort8.c |
 | `include/modulenta/utility/span_overlap_u32.h` | `modulenta_span_overlap_u32` | Test overlap of two valid half-open spans; empty/overflowing spans do not overlap. | tests/unit/test_all_public_api.c (direct boundary checks) |
-| `include/modulenta/utility/splitmix32_step.h` | `modulenta_splitmix32_step` | Advance a 32-bit Weyl state and return its mixed output. | tests/unit/test_all_public_api.c (direct boundary checks) |
+| `include/modulenta/utility/splitmix32_step.h` | `modulenta_splitmix32_step` | Advance a 32-bit Weyl state and return its mixed output. | tests/unit/test_splitmix32_step.c (known-answer and wraparound vectors) |
 | `include/modulenta/utility/state_onehot_encode_u32.h` | `modulenta_state_onehot_encode_u32` | Encode a bit index from 0 through 31 as a one-hot uint32 value. | tests/unit/test_all_public_api.c (direct boundary checks) |
 | `include/modulenta/utility/state_onehot_check_u32.h` | `modulenta_state_onehot_check_u32` | Return true iff exactly one bit is set; zero is not one-hot. | tests/unit/test_all_public_api.c (direct boundary checks) |
 | `include/modulenta/utility/state_onehot_index_u32.h` | `modulenta_state_onehot_index_u32` | Return the index of the only set bit; reject zero and multi-bit values. | tests/unit/test_all_public_api.c (direct boundary checks) |

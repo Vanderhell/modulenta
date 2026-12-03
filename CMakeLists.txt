@@ -97,6 +97,7 @@ if(MODULENTA_BUILD_TESTS)
         test_opt_argmax_small_i32
         test_opt_argmin_small_i32
         test_all_public_api
+        test_splitmix32_step
         test_sort3
         test_sort4
         test_sort5
