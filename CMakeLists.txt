@@ -101,6 +101,8 @@ if(MODULENTA_BUILD_TESTS)
         test_binary_width_u32
         test_signed_width_i32
         test_decimal_digit_count_u64
+        test_midpoint_u64_safe
+        test_approx_uniform_knots_u32
         test_all_public_api
         test_splitmix32_step
         test_sort3
