@@ -15,7 +15,7 @@ Each entry lists its public signature, implementation unit, purpose, failure beh
 
 **Purpose and contract:** Add a*b exactly to *accumulator; signed overflow leaves it unchanged.
 
-**Validation source:** `tests/unit/test_splitmix32_step.c` (independent fixed vectors for ordinary, wraparound, and maximum-state inputs), plus the aggregate direct-call test.
+**Validation source:** tests/unit/test_all_public_api.c (direct boundary checks).
 
 **Test coverage:** boundary and contract assertions are in `tests/unit/test_all_public_api.c`.
 
@@ -286,7 +286,7 @@ Each entry lists its public signature, implementation unit, purpose, failure beh
 
 **Purpose and contract:** First index i with sorted[i] >= value, or count if none. Input must be nondecreasing. Null sorted is valid only for count==0; failure preserves out.
 
-**Validation source:** tests/unit/test_all_public_api.c (direct boundary checks).
+**Validation source:** `tests/unit/test_lower_bound_i32.c` (exhaustive small sorted tables, 100,000 seeded cases, invalid inputs and failure preservation), plus the aggregate direct-call test.
 
 **Test coverage:** boundary and contract assertions are in `tests/unit/test_all_public_api.c`.
 
@@ -334,9 +334,9 @@ Each entry lists its public signature, implementation unit, purpose, failure beh
 
 **Purpose and contract:** Find first x in inclusive [lo,hi] for which predicate(x,context) is true. Predicate must be deterministic and monotone false->true. Returns API success; found=false means no match. Invalid args preserve both outputs.
 
-**Validation source:** tests/unit/test_all_public_api.c (direct boundary checks).
+**Validation source:** `tests/unit/test_monotonic_search_i32.c` (INT32 boundaries, 100,000 deterministic thresholds, invalid-argument output preservation).
 
-**Test coverage:** boundary and contract assertions are in `tests/unit/test_all_public_api.c`.
+**Test coverage:** direct known-threshold oracle checks run in Debug and Release.
 
 **Integration notes:** use the exact fixed-width types and units shown in the declaration; check the boolean/status return before consuming an output pointer; do not assume overlap, rounding or overflow behavior beyond the contract above.
 
@@ -565,7 +565,7 @@ Each entry lists its public signature, implementation unit, purpose, failure beh
 
 **Purpose and contract:** Advance a 32-bit Weyl state and return its mixed output.
 
-**Validation source:** tests/unit/test_all_public_api.c (direct boundary checks).
+**Validation source:** `tests/unit/test_splitmix32_step.c` (independent fixed vectors for ordinary, wraparound, and maximum-state inputs), plus the aggregate direct-call test.
 
 **Test coverage:** boundary and contract assertions are in `tests/unit/test_all_public_api.c`.
 

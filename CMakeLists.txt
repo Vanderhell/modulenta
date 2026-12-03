@@ -96,6 +96,8 @@ if(MODULENTA_BUILD_TESTS)
         test_binary_majority3x3_u32
         test_opt_argmax_small_i32
         test_opt_argmin_small_i32
+        test_lower_bound_i32
+        test_monotonic_search_i32
         test_all_public_api
         test_splitmix32_step
         test_sort3
