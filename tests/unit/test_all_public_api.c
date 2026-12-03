@@ -58,6 +58,29 @@ static bool predicate_at_or_above(int32_t value, void *context)
     return value >= *(const int32_t *)context;
 }
 
+static uint32_t next_u32(uint32_t *state)
+{
+    uint32_t value = *state;
+    value ^= value << 13;
+    value ^= value >> 17;
+    value ^= value << 5;
+    *state = value;
+    return value;
+}
+
+static uint32_t reference_ntc_code(uint32_t resistance, uint32_t fixed, uint32_t full_scale)
+{
+    const uint64_t numerator = (uint64_t)full_scale * resistance;
+    const uint64_t denominator = (uint64_t)fixed + resistance;
+    uint64_t quotient = numerator / denominator;
+    const uint64_t remainder = numerator % denominator;
+    if (remainder > denominator - remainder ||
+        (remainder == denominator - remainder && (quotient & UINT64_C(1)) != 0u)) {
+        ++quotient;
+    }
+    return (uint32_t)quotient;
+}
+
 int main(void)
 {
     int64_t signed_acc = INT64_MAX;
@@ -187,6 +210,78 @@ int main(void)
     CHECK(!modulenta_token_bucket_consume_u32(2u, 3u, &out_u32) && out_u32 == 77u);
     CHECK(modulenta_token_bucket_refill_u32(2u, UINT32_MAX, UINT32_MAX, 20u, &out_u32) && out_u32 == 20u);
 
-    puts("all 44 public API entries: boundary checks PASS");
+    {
+        uint32_t bit;
+        out_u8 = 91u;
+        CHECK(!modulenta_state_onehot_index_u32(3u, &out_u8) && out_u8 == 91u);
+        out_u32 = 91u;
+        CHECK(!modulenta_state_onehot_encode_u32(32u, &out_u32) && out_u32 == 91u);
+        CHECK(!modulenta_state_onehot_encode_u32(0u, NULL));
+        for (bit = 0u; bit < 32u; ++bit) {
+            const uint32_t value = UINT32_C(1) << bit;
+            CHECK(modulenta_state_onehot_check_u32(value));
+            CHECK(modulenta_state_onehot_index_u32(value, &out_u8) && out_u8 == bit);
+            CHECK(modulenta_state_onehot_encode_u32((uint8_t)bit, &out_u32) && out_u32 == value);
+        }
+        CHECK(!modulenta_state_onehot_check_u32(UINT32_C(0x80000001)));
+        CHECK(!modulenta_state_onehot_index_u32(0u, &out_u8) && out_u8 == 31u);
+    }
+    {
+        uint32_t random_state = UINT32_C(0x3511B17);
+        uint32_t iteration;
+        for (iteration = 0u; iteration < UINT32_C(100000); ++iteration) {
+            uint8_t sample[32];
+            const uint32_t width = 1u + next_u32(&random_state) % 32u;
+            const uint32_t start = next_u32(&random_state) % (width + 1u);
+            uint32_t expected = 0u;
+            uint32_t actual = UINT32_C(0xA5A5A5A5);
+            uint32_t x;
+            for (x = 0u; x < width; ++x) sample[x] = (uint8_t)next_u32(&random_state);
+            x = start;
+            while (x < width && sample[x] != 0u) { ++expected; ++x; }
+            CHECK(modulenta_binary_run_horizontal_u32(sample, width, start, &actual));
+            CHECK(actual == expected);
+        }
+        out_u32 = 77u;
+        CHECK(!modulenta_binary_run_horizontal_u32(row, 0u, 0u, &out_u32) && out_u32 == 77u);
+        CHECK(!modulenta_binary_run_horizontal_u32(row, 5u, 6u, &out_u32) && out_u32 == 77u);
+        CHECK(!modulenta_binary_run_horizontal_u32(NULL, 5u, 0u, &out_u32) && out_u32 == 77u);
+    }
+    {
+        uint32_t random_state = UINT32_C(0xC37A01);
+        uint32_t iteration;
+        modulenta_binary_centroid_accum_i32_state state = {0, 0, 0u};
+        int64_t expected_x = 0, expected_y = 0;
+        for (iteration = 0u; iteration < UINT32_C(100000); ++iteration) {
+            const int32_t x = (int32_t)(next_u32(&random_state) % 2000001u) - 1000000;
+            const int32_t y = (int32_t)(next_u32(&random_state) % 2000001u) - 1000000;
+            CHECK(modulenta_binary_centroid_accum_i32(&state, x, y));
+            expected_x += x; expected_y += y;
+            CHECK(state.sum_x == expected_x && state.sum_y == expected_y &&
+                  state.count == iteration + 1u);
+        }
+        state.sum_x = INT64_MAX; state.sum_y = INT64_MIN; state.count = UINT32_MAX;
+        CHECK(!modulenta_binary_centroid_accum_i32(&state, 1, -1));
+        CHECK(state.sum_x == INT64_MAX && state.sum_y == INT64_MIN && state.count == UINT32_MAX);
+    }
+    {
+        uint32_t random_state = UINT32_C(0x3802ADC);
+        uint32_t iteration;
+        for (iteration = 0u; iteration < UINT32_C(100000); ++iteration) {
+            const uint32_t resistance = next_u32(&random_state);
+            const uint32_t fixed = 1u + next_u32(&random_state);
+            const uint32_t full_scale = 1u + next_u32(&random_state);
+            uint32_t actual = UINT32_C(0xA5A5A5A5);
+            const uint32_t expected = reference_ntc_code(resistance, fixed, full_scale);
+            CHECK(modulenta_ntc_adc_from_resistance_u32(resistance, fixed, full_scale, &actual));
+            CHECK(actual == expected && actual <= full_scale);
+        }
+        out_u32 = 77u;
+        CHECK(!modulenta_ntc_adc_from_resistance_u32(1u, 0u, 4095u, &out_u32) && out_u32 == 77u);
+        CHECK(!modulenta_ntc_adc_from_resistance_u32(1u, 1u, 0u, &out_u32) && out_u32 == 77u);
+        CHECK(!modulenta_ntc_adc_from_resistance_u32(1u, 1u, 1u, NULL));
+    }
+
+    puts("all 44 public API entries: boundary and differential checks PASS");
     return 0;
 }
