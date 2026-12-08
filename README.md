@@ -65,10 +65,6 @@ Include the required header from `include/modulenta/utility/` and compile only i
 
 ## Validation
 
-All 44 callable functions have direct checks in `tests/unit/test_all_public_api.c`; focused independent suites also cover small-array searches, fixed-domain argmin/argmax, the 3×3 binary majority operation, and sort3/4/5/6/8. CMake registers each behavior executable, each public-header smoke test, and a combined C++ header check. Exact compiler, sanitizer, hardware, and measurement status is maintained in [Testing](docs/TESTING.md) and [Performance](docs/PERFORMANCE.md).
-
-Historical ESP32-S3 measurements apply to an earlier source revision. Current-revision hardware evidence is reported separately and is not inferred from historical results.
-
 ## License
 
 Apache License 2.0, copyright Vanderhell. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

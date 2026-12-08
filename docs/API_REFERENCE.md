@@ -697,4 +697,3 @@ Each entry lists its public signature, implementation unit, purpose, failure beh
 **Test coverage:** boundary and contract assertions are in `tests/unit/test_all_public_api.c`.
 
 **Integration notes:** use the exact fixed-width types and units shown in the declaration; check the boolean/status return before consuming an output pointer; do not assume overlap, rounding or overflow behavior beyond the contract above.
-
