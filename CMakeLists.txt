@@ -116,6 +116,11 @@ if(MODULENTA_BUILD_TESTS)
         set_target_properties(modulenta_test_${test_name} PROPERTIES
             C_STANDARD 99 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
         modulenta_apply_warnings(modulenta_test_${test_name})
+        if(MSVC)
+            target_compile_options(modulenta_test_${test_name} PRIVATE /UNDEBUG)
+        else()
+            target_compile_options(modulenta_test_${test_name} PRIVATE -UNDEBUG)
+        endif()
         add_test(NAME modulenta.${test_name} COMMAND modulenta_test_${test_name})
     endforeach()
 
